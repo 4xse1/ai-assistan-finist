@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подбор аналогов — FINIST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Manrope:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --crimson:#C8102E;
+  --crimson-deep:#8E0B22;
+  --ink:#1B1D20;
+  --steel:#6B7076;
+  --mist:#F4F5F6;
+  --edge:#E1E4E7;
+  --snow:#FFFFFF;
+  --sans:"Golos Text","Segoe UI",Arial,sans-serif;
+  --display:"Manrope","Golos Text",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--snow);
+  color:var(--ink);
+  font:400 16px/1.55 var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px}
+
+/* ---------- шапка ---------- */
+.topbar{border-bottom:1px solid var(--edge)}
+.topbar .wrap{display:flex;align-items:center;gap:18px;padding-top:26px;padding-bottom:24px}
+.logo{height:44px;width:auto;display:block}
+.brand-sub{font-size:23px;color:var(--steel);padding-bottom:2px}
+.accent-rule{height:3px;background:var(--crimson)}
+
+/* ---------- ввод ---------- */
+main.wrap{padding:72px 24px 90px}
+.eyebrow{
+  font-size:13px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink);margin:0 0 14px;
+  padding-left:12px;border-left:3px solid var(--crimson);
+  line-height:1.1;
+}
+textarea{
+  width:100%;min-height:104px;resize:vertical;
+  padding:14px 16px;
+  font:400 16px/1.5 var(--sans);color:var(--ink);
+  background:var(--snow);
+  border:1px solid var(--edge);border-radius:6px;
+}
+textarea::placeholder{color:#A6ABB0}
+textarea:focus{outline:none;border-color:var(--crimson);box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.chip{
+  font:400 13px/1 var(--sans);color:var(--steel);
+  background:var(--snow);border:1px solid var(--edge);border-radius:999px;
+  padding:8px 13px;cursor:pointer;
+  transition:border-color .15s,color .15s;
+}
+.chip:hover{border-color:var(--crimson);color:var(--crimson)}
+.chip:focus-visible{outline:2px solid var(--crimson);outline-offset:2px}
+
+.go{
+  font:600 17px/1 var(--sans);color:#fff;
+  background:var(--crimson);border:0;border-radius:4px;
+  padding:17px 38px;cursor:pointer;
+  transition:background .15s;
+}
+.go:hover{background:var(--crimson-deep)}
+.go:focus-visible{outline:2px solid var(--crimson);outline-offset:3px}
+.go[disabled]{background:#C9CED3;cursor:default}
+
+/* ---------- шильдик: что система поняла ---------- */
+.plate{
+  position:relative;margin:34px 0 0;padding:20px 24px;
+  border:1px solid #C4C9CE;border-radius:3px;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0 2px,rgba(0,0,0,.008) 2px 5px),
+    linear-gradient(158deg,#F2F4F5 0%,#E4E7EA 48%,#F4F5F6 100%);
+  box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.07);
+}
+.plate::before,.plate::after{
+  content:"";position:absolute;top:9px;width:6px;height:6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#A9AFB5);
+}
+.plate::before{left:9px}
+.plate::after{right:9px}
+.plate-title{
+  font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;
+  color:#7C8288;margin:0 0 14px;text-shadow:0 1px 0 rgba(255,255,255,.9)
+}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 26px;margin:0}
+.spec{min-width:0}
+.specs dt{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:#7E858C;text-shadow:0 1px 0 rgba(255,255,255,.9)
+}
+.specs dd{
+  margin:3px 0 0;font-size:15px;font-weight:500;color:#2C3034;
+  text-shadow:0 1px 0 rgba(255,255,255,.75)
+}
+.specs dd.empty{color:#A9AFB5;font-weight:400}
+
+/* ---------- результаты ---------- */
+.picks{list-style:none;margin:26px 0 0;padding:0}
+.pick{display:flex;gap:18px;padding:20px 0;border-top:1px solid var(--edge)}
+.pick:last-child{border-bottom:1px solid var(--edge)}
+.rank{font:800 26px/1 var(--display);color:var(--crimson);min-width:30px;padding-top:2px}
+.pick-body{flex:1;min-width:0}
+.pick-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.article{font-size:18px;font-weight:600}
+.price{font-size:16px;font-weight:600;color:var(--ink);margin-left:auto;white-space:nowrap}
+.meta{font-size:13px;color:var(--steel);margin:5px 0 0}
+.reason{margin:9px 0 0;color:#3A3E42}
+
+.badge{
+  font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  border-radius:999px;padding:4px 10px;border:1px solid;
+}
+.badge.high{color:var(--crimson);border-color:rgba(200,16,46,.35);background:rgba(200,16,46,.06)}
+.badge.mid{color:#8A6A12;border-color:rgba(138,106,18,.3);background:rgba(138,106,18,.06)}
+.badge.low{color:var(--steel);border-color:var(--edge);background:var(--mist)}
+
+.notice{
+  margin:26px 0 0;padding:16px 18px;
+  background:var(--mist);border-left:3px solid var(--crimson);border-radius:0 4px 4px 0;
+  color:#3A3E42;
+}
+
+/* ---------- ожидание ---------- */
+.waiting{display:flex;align-items:center;gap:12px;margin:32px 0 0;color:var(--steel);font-size:15px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--crimson);animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;opacity:.7}}
+
+[hidden]{display:none !important}
+
+@media (max-width:640px){
+  .specs{grid-template-columns:repeat(2,1fr)}
+  .topbar .wrap{flex-direction:column;gap:4px}
+  .price{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <img class="logo" src="/static/logo-2.png" alt="FINIST">
+    <span class="brand-sub">Подбор аналогов по каталогу холодильных столов</span>
+  </div>
+</div>
+<div class="accent-rule"></div>
+
+<main class="wrap">
+  <p class="eyebrow">Заявка клиента</p>
+  <textarea id="query" placeholder="Например: клиенту нужен стол холодильный 1400х700х850, среднетемпературный"></textarea>
+
+  <div class="chips">
+    {% for e in examples %}
+    <button type="button" class="chip">{{ e }}</button>
+    {% endfor %}
+  </div>
+
+  <button type="button" class="go" id="go">Подобрать аналоги</button>
+
+  <div class="waiting" id="waiting" hidden>
+    <span class="pulse"></span><span>Разбираю заявку и сверяюсь с каталогом…</span>
+  </div>
+
+  <section id="result" hidden>
+    <div class="plate">
+      <p class="plate-title">Распознано в заявке</p>
+      <dl class="specs" id="specs"></dl>
+    </div>
+    <ol class="picks" id="picks"></ol>
+    <p class="notice" id="notice" hidden></p>
+  </section>
+</main>
+
+<script>
+const FIELDS = [
+  ["category", "Категория"],
+  ["temp_mode", "Режим"],
+  ["model",     "Модель конкурента"],
+  ["length",    "Длина, мм"],
+  ["depth",     "Глубина, мм"],
+  ["height",    "Высота, мм"],
+  ["sections",  "Секции"],
+  ["volume_l",  "Объём, л"],
+];
+
+const $ = id => document.getElementById(id);
+const query = $("query"), go = $("go"), waiting = $("waiting");
+const result = $("result"), specs = $("specs"), picks = $("picks"), notice = $("notice");
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    query.value = chip.textContent;
+    query.focus();
+  });
+});
+
+go.addEventListener("click", run);
+query.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) run();
+});
+
+async function run() {
+  const text = query.value.trim();
+  if (!text) { query.focus(); return; }
+
+  go.disabled = true;
+  result.hidden = true;
+  waiting.hidden = false;
+
+  try {
+    const res = await fetch("/api/search", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text})
+    });
+    if (!res.ok) throw new Error(res.status);
+    render(await res.json());
+  } catch (err) {
+    specs.replaceChildren();
+    picks.replaceChildren();
+    show(notice, "Сервер не ответил. Проверьте, что приложение запущено, и повторите запрос.");
+    result.hidden = false;
+  } finally {
+    waiting.hidden = true;
+    go.disabled = false;
+  }
+}
+
+function render(data) {
+  const card = data.card || {};
+  specs.replaceChildren();
+  for (const [key, label] of FIELDS) {
+  const cell = document.createElement("div");
+  cell.className = "spec";
+  const dt = document.createElement("dt");
+  dt.textContent = label;
+  const dd = document.createElement("dd");
+  const v = card[key];
+  dd.textContent = (v === null || v === undefined || v === "") ? "—" : v;
+  if (dd.textContent === "—") dd.className = "empty";
+  cell.append(dt, dd);
+  specs.append(cell);
+  }
+
+  const list = (data.answer && data.answer.candidates) || [];
+  picks.replaceChildren();
+  list.forEach((c, i) => picks.append(pick(c, i + 1)));
+
+  const msg = data.answer && data.answer.message;
+  if (msg) show(notice, msg); else notice.hidden = true;
+
+  result.hidden = false;
+  result.scrollIntoView({behavior: "smooth", block: "nearest"});
+}
+
+function pick(c, n) {
+  const li = document.createElement("li");
+  li.className = "pick";
+
+  const rank = document.createElement("span");
+  rank.className = "rank";
+  rank.textContent = n;
+
+  const body = document.createElement("div");
+  body.className = "pick-body";
+
+  const head = document.createElement("div");
+  head.className = "pick-head";
+
+  const art = document.createElement("span");
+  art.className = "article";
+  art.textContent = c.article || "";
+  head.append(art);
+
+  if (c.confidence) {
+    const b = document.createElement("span");
+    const level = {"высокая": "high", "средняя": "mid", "низкая": "low"}[c.confidence] || "low";
+    b.className = "badge " + level;
+    b.textContent = "уверенность " + c.confidence;
+    head.append(b);
+  }
+
+  if (c.price != null) {
+    const p = document.createElement("span");
+    p.className = "price";
+    p.textContent = Math.round(c.price).toLocaleString("ru-RU") + " ₽";
+    head.append(p);
+  }
+
+  body.append(head);
+
+  const bits = [c.size, c.temp_mode].filter(Boolean);
+  if (bits.length) {
+    const meta = document.createElement("p");
+    meta.className = "meta";
+    meta.textContent = bits.join(" · ");
+    body.append(meta);
+  }
+
+  if (c.reason) {
+    const r = document.createElement("p");
+    r.className = "reason";
+    r.textContent = c.reason;
+    body.append(r);
+  }
+
+  li.append(rank, body);
+  return li;
+}
+
+function show(el, text) {
+  el.textContent = text;
+  el.hidden = false;
+}
+</script>
+</body>
+</html>
