@@ -1,0 +1,9 @@
+pandas
+openpyxl
+pyarrow
+rapidfuzz
+openai
+python-dotenv
+fastapi
+uvicorn
+jinja2
